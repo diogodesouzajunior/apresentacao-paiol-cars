@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposta Paiol Cars - Assistente IA para Instagram</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0099cc;
+            --accent: #7b2cbf;
+            --gold: #d4af37;
+            --dark-bg: #050508;
+            --card-bg: rgba(255,255,255,0.02);
+            --glass-bg: rgba(255,255,255,0.05);
+            --border-subtle: rgba(255,255,255,0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666666;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            bottom: -150px;
+            left: -150px;
+        }
+
+        .orb-3 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.15;
+        }
+
+        .slide {
+            min-height: 100vh;
+            padding: 100px 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width: 1200px) {
+            .slide {
+                padding: 60px 40px;
+            }
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.3) 100%);
+            pointer-events: none;
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .slide-cover {
+            text-align: center;
+            background: linear-gradient(135deg, #0a0a15 0%, #0d1020 50%, #0a0a15 100%);
+        }
+
+        .slide-cover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(ellipse at 20% 80%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(123, 44, 191, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(212, 175, 55, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .logo-container {
+            margin-bottom: 40px;
+        }
+
+        .logo-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100px;
+            height: 100px;
+            border-radius: 30px;
+            background: linear-gradient(135deg, var(--glass-bg) 0%, transparent 100%);
+            border: 1px solid var(--border-subtle);
+            font-size: 3rem;
+            backdrop-filter: blur(20px);
+            box-shadow:
+                0 0 60px rgba(0, 212, 255, 0.1),
+                inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 7vw, 5.5rem);
+            font-weight: 600;
+            margin-bottom: 24px;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .title-gradient {
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 50%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .title-accent {
+            display: block;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 50px;
+            letter-spacing: 0.02em;
+        }
+
+        .tags-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .tag {
+            padding: 10px 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tag:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.1);
+        }
+
+        .section-header {
+            margin-bottom: 60px;
+        }
+
+        .section-label {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 16px;
+            padding: 8px 16px;
+            background: rgba(0, 212, 255, 0.08);
+            border-radius: 4px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 600;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            font-weight: 300;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 60px;
+            align-items: start;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 212, 255, 0.3);
+            transform: translateY(-4px);
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.4),
+                0 0 60px rgba(0, 212, 255, 0.05);
+        }
+
+        .card-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(123, 44, 191, 0.1) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .card-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .problem-card {
+            padding: 32px;
+            background: linear-gradient(135deg, rgba(255, 68, 68, 0.03) 0%, transparent 100%);
+            border-left: 3px solid #ff4444;
+            border-radius: 0 16px 16px 0;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .problem-card:hover {
+            background: linear-gradient(135deg, rgba(255, 68, 68, 0.06) 0%, transparent 100%);
+            transform: translateX(8px);
+        }
+
+        .problem-icon {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+
+        .problem-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ff6b6b;
+            margin-bottom: 8px;
+        }
+
+        .problem-text {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .solution-card {
+            padding: 32px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.03) 0%, transparent 100%);
+            border-left: 3px solid var(--primary);
+            border-radius: 0 16px 16px 0;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .solution-card:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.06) 0%, transparent 100%);
+            transform: translateX(8px);
+        }
+
+        .solution-icon {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+
+        .solution-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .solution-text {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            margin: 60px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+            max-width: 250px;
+        }
+
+        .flow-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--glass-bg) 0%, transparent 100%);
+            border: 2px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 20px;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .flow-circle::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.4s ease;
+        }
+
+        .flow-step:hover .flow-circle {
+            border-color: transparent;
+        }
+
+        .flow-step:hover .flow-circle::after {
+            opacity: 0.3;
+        }
+
+        .flow-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .flow-arrow {
+            font-size: 2rem;
+            color: var(--primary);
+            opacity: 0.4;
+        }
+
+        .chat-container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .chat-window {
+            background: linear-gradient(180deg, #1a1a20 0%, #12121a 100%);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            box-shadow:
+                0 40px 80px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255,255,255,0.02) inset;
+        }
+
+        .chat-header {
+            padding: 20px 24px;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .chat-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .chat-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .chat-status {
+            font-size: 0.8rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-messages {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            animation: messageIn 0.3s ease;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-in {
+            justify-content: flex-start;
+        }
+
+        .message-out {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .message-in .bubble {
+            background: rgba(255,255,255,0.06);
+            border-bottom-left-radius: 6px;
+        }
+
+        .message-out .bubble {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #000;
+            border-bottom-right-radius: 6px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 30px;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .feature-list li:hover {
+            color: var(--text-primary);
+            padding-left: 8px;
+        }
+
+        .feature-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .use-case-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .use-case-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .use-case {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 28px;
+            transition: all 0.3s ease;
+        }
+
+        .use-case:hover {
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.02);
+        }
+
+        .use-case-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .use-case-icon {
+            font-size: 1.4rem;
+        }
+
+        .use-case-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .use-case-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .architecture {
+            background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 50px;
+            margin-top: 40px;
+        }
+
+        .arch-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .arch-box {
+            padding: 16px 28px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.9rem;
+            min-width: 160px;
+            transition: all 0.3s ease;
+        }
+
+        .arch-box:hover {
+            border-color: var(--primary);
+        }
+
+        .arch-box.primary {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(123, 44, 191, 0.1) 100%);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .arch-box .icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .arch-box .label {
+            color: var(--text-secondary);
+        }
+
+        .arch-connector {
+            text-align: center;
+            margin: 20px 0;
+            color: var(--primary);
+            font-size: 1.2rem;
+            opacity: 0.5;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 900px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 40px 24px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            transition: all 0.4s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 40px;
+        }
+
+        .comparison-table th {
+            padding: 20px;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .comparison-table td {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.95rem;
+        }
+
+        .comparison-table td:first-child {
+            color: var(--text-secondary);
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(255,255,255,0.01);
+        }
+
+        .compare-bad {
+            color: #ff6b6b;
+        }
+
+        .compare-good {
+            color: var(--primary);
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 0 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 100%);
+            transform: translateX(-50%);
+            opacity: 0.3;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 50px;
+            display: flex;
+        }
+
+        .timeline-item:nth-child(odd) {
+            justify-content: flex-start;
+            padding-right: calc(50% + 40px);
+        }
+
+        .timeline-item:nth-child(even) {
+            justify-content: flex-end;
+            padding-left: calc(50% + 40px);
+        }
+
+        .timeline-content {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 28px;
+            max-width: 400px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-content:hover {
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 28px;
+            width: 16px;
+            height: 16px;
+            background: var(--primary);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        .timeline-phase {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .timeline-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .timeline-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            max-width: 900px;
+            margin: 60px auto;
+        }
+
+        @media (max-width: 800px) {
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pricing-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 48px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+        }
+
+        .pricing-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+        }
+
+        .pricing-type {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .pricing-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .pricing-note {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+        }
+
+        .pricing-features {
+            list-style: none;
+            text-align: left;
+        }
+
+        .pricing-features li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pricing-features li::before {
+            content: '✓';
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 120px 60px;
+            background: linear-gradient(180deg, var(--dark-bg) 0%, #0a0a15 100%);
+            position: relative;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .cta-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .cta-text {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto 40px;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 48px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #000;
+            background: linear-gradient(135deg, var(--primary) 0%, #00a8cc 100%);
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.2);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.3);
+        }
+
+        .contact-row {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 60px;
+            flex-wrap: wrap;
+        }
+
+        .contact-item {
+            text-align: center;
+        }
+
+        .contact-icon {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+        }
+
+        .contact-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 40px;
+            right: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+        }
+
+        .divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            margin: 20px 0;
+            opacity: 0.5;
+        }
+
+        .highlight {
+            color: var(--primary);
+        }
+
+        .note-box {
+            margin-top: 50px;
+            padding: 30px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .note-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .note-text {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item:nth-child(odd),
+            .timeline-item:nth-child(even) {
+                padding-left: 60px;
+                padding-right: 0;
+                justify-content: flex-start;
+            }
+
+            .timeline-dot {
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise-overlay"></div>
+
+    <!-- Slide 1: Capa -->
+    <section class="slide slide-cover">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+
+        <div class="slide-content">
+            <div class="logo-container">
+                <div class="logo-icon">🚗</div>
+            </div>
+            <h1 class="main-title">
+                <span class="title-gradient">Assistente Inteligente</span>
+                <span class="title-accent">Paiol Cars</span>
+            </h1>
+            <p class="subtitle">
+                Automatize o atendimento no Instagram e transforme conversas em oportunidades de venda
+            </p>
+            <div class="tags-container">
+                <span class="tag">Inteligência Artificial</span>
+                <span class="tag">Instagram DM</span>
+                <span class="tag">WhatsApp</span>
+                <span class="tag">Atendimento 24/7</span>
+            </div>
+        </div>
+        <div class="slide-number">01 / 12</div>
+    </section>
+
+    <!-- Slide 2: Sobre a Paiol Cars -->
+    <section class="slide">
+        <div class="gradient-orb orb-2" style="opacity: 0.2;"></div>
+
+        <div class="slide-content">
+            <div class="section-header">
+                <span class="section-label">Contexto</span>
+                <h2 class="section-title">Entendemos o seu negócio</h2>
+                <div class="divider"></div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 16px;">Paiol Cars</h3>
+                    <p style="color: var(--primary); font-weight: 500; margin-bottom: 20px;">Neoclássicos, colecionáveis e projetos especiais</p>
+                    <p style="color: var(--text-secondary); margin-bottom: 30px; font-size: 1.05rem;">
+                        Especializada em veículos da década de 90, a Paiol Cars atende um público apaixonado por carros com história e personalidade. Mais do que um meio de condução, uma paixão.
+                    </p>
+                    <ul class="feature-list">
+                        <li><span class="feature-check">✓</span> Veículos de R$ 24.900 a R$ 270.000</li>
+                        <li><span class="feature-check">✓</span> BMW, Ford, VW, Chevrolet e motos</li>
+                        <li><span class="feature-check">✓</span> Projetos especiais sob medida</li>
+                        <li><span class="feature-check">✓</span> Comunidade "Paiolzada"</li>
+                    </ul>
+                </div>
+                <div class="info-grid">
+                    <div class="glass-card">
+                        <div class="card-icon">📍</div>
+                        <h4 class="card-title">Localização</h4>
+                        <p class="card-text">Rua Alfredo Del Priori, 607 – sala 4, Guanabara, Cocal do Sul – SC</p>
+                    </div>
+                    <div class="glass-card">
+                        <div class="card-icon">📱</div>
+                        <h4 class="card-title">Contato Atual</h4>
+                        <p class="card-text">WhatsApp: 48 9 9188-3195<br>Email: paiolcars@gmail.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">02 / 12</div>
+    </section>
+
+    <!-- Slide 3: O Problema -->
+    <section class="slide">
+        <div class="gradient-orb orb-1" style="opacity: 0.15; top: auto; bottom: -200px;"></div>
+
+        <div class="slide-content">
+            <div class="section-header">
+                <span class="section-label">Desafio</span>
+                <h2 class="section-title">O gargalo do atendimento</h2>
+                <p class="section-subtitle">
+                    Leads chegam pelo Instagram a qualquer hora. A demora na resposta significa oportunidades que vão para o concorrente.
+                </p>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <div class="problem-card">
+                        <div class="problem-icon">⏰</div>
+                        <h4 class="problem-title">Tempo de Resposta</h4>
+                        <p class="problem-text">Leads esperam horas ou até dias por uma resposta. Enquanto isso, podem estar conversando com outros vendedores.</p>
+                    </div>
+                    <div class="problem-card">
+                        <div class="problem-icon">🌙</div>
+                        <h4 class="problem-title">Fora do Horário Comercial</h4>
+                        <p class="problem-text">Mensagens recebidas à noite ou fim de semana ficam sem resposta até o próximo dia útil.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="problem-card">
+                        <div class="problem-icon">🔄</div>
+                        <h4 class="problem-title">Perguntas Repetitivas</h4>
+                        <p class="problem-text">"Qual o preço?", "Aceita troca?", "Tem financiamento?" — as mesmas perguntas se repetem diariamente.</p>
+                    </div>
+                    <div class="problem-card">
+                        <div class="problem-icon">📉</div>
+                        <h4 class="problem-title">Leads Perdidos</h4>
+                        <p class="problem-text">Cliente interessado pode desistir ou ir para um concorrente que respondeu mais rápido.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">03 / 12</div>
+    </section>
+
+    <!-- Slide 4: A Solução -->
+    <section class="slide">
+        <div class="gradient-orb orb-3" style="opacity: 0.2;"></div>
+
+        <div class="slide-content">
+            <div class="section-header">
+                <span class="section-label">Solução</span>
+                <h2 class="section-title">Assistente IA Paiol Cars</h2>
+                <p class="section-subtitle">
+                    Um assistente virtual inteligente que conhece cada veículo do seu estoque e responde instantaneamente.
+                </p>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <div class="solution-card">
+                        <div class="solution-icon">🤖</div>
+                        <h4 class="solution-title">Respostas Instantâneas 24/7</h4>
+                        <p class="solution-text">Responde em segundos, a qualquer hora do dia ou da noite, mantendo o lead engajado.</p>
+                    </div>
+                    <div class="solution-card">
+                        <div class="solution-icon">🚗</div>
+                        <h4 class="solution-title">Conhece Seu Estoque</h4>
+                        <p class="solution-text">Informações detalhadas de cada veículo: preço, ano, km, opcionais, histórico e fotos.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="solution-card">
+                        <div class="solution-icon">💬</div>
+                        <h4 class="solution-title">Conversa Natural</h4>
+                        <p class="solution-text">Entende contexto, responde de forma humanizada e mantém o tom da Paiol Cars.</p>
+                    </div>
+                    <div class="solution-card">
+                        <div class="solution-icon">👤</div>
+                        <h4 class="solution-title">Transfere para Humano</h4>
+                        <p class="solution-text">Negociações complexas e fechamentos são transferidos para você com todo o contexto.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">04 / 12</div>
+    </section>
+
+    <!-- Slide 5: Como Funciona -->
+    <section class="slide">
+        <div class="gradient-orb orb-2" style="opacity: 0.15; right: -200px; left: auto;"></div>
+
+        <div class="slide-content">
+            <div class="section-header">
+                <span class="section-label">Funcionamento</span>
+                <h2 class="section-title">Como funciona na prática</h2>
+            </div>
+
+            <div class="flow-container">
+                <div class="flow-step">
+                    <div class="flow-circle">📱</div>
+                    <p class="flow-label">Cliente envia<br>DM no Instagram</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <div class="flow-circle">🧠</div>
+                    <p class="flow-label">IA recebe e<br>processa mensagem</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <div class="flow-circle">🔍</div>
+                    <p class="flow-label">Busca informações<br>no estoque</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <div class="flow-circle">💬</div>
+                    <p class="flow-label">Responde<br>instantaneamente</p>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 40px;">
+                <div class="chat-container">
+                    <div class="chat-window">
+                        <div class="chat-header">
+                            <div class="chat-avatar">🚗</div>
+                            <div class="chat-info">
+                                <h4>Paiol Cars</h4>
+                                <div class="chat-status">
+                                    <span class="status-dot"></span>
+                                    Online agora
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-messages">
+                            <div class="message message-in">
+                                <div class="bubble">Oi! Vi o Golf GTI no perfil de vocês. Qual o preço e km?</div>
+                            </div>
+                            <div class="message message-out">
+                                <div class="bubble">Olá! Que bom que se interessou pelo Golf GTI! Ele está por R$ 89.900, tem 78.000 km, ano 1997. Motor 2.0 turbo original, pintura sólida vermelha. Quer que eu envie mais fotos ou agende uma visita?</div>
+                            </div>
+                            <div class="message message-in">
+                                <div class="bubble">Aceita troca? Tenho um Civic 2015</div>
+                            </div>
+                            <div class="message message-out">
+                                <div class="bubble">Sim, avaliamos seu veículo! Para te dar uma estimativa, pode me passar o modelo exato, km e estado geral? Nosso especialista vai analisar e retornar com uma proposta.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="font-size: 1.4rem; margin-bottom: 8px;">O que a IA sabe responder</h3>
+                    <ul class="feature-list">
+                        <li><span class="feature-check">✓</span> Preço e condições de pagamento</li>
+                        <li><span class="feature-check">✓</span> Especificações técnicas do veículo</li>
+                        <li><span class="feature-check">✓</span> Quilometragem e histórico</li>
+                        <li><span class="feature-check">✓</span> Política de troca e financiamento</li>
+                        <li><span class="feature-check">✓</span> Horário e localização da loja</li>
+                        <li><span class="feature-check">✓</span> Agendamento de visitas</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">05 / 12</div>
+    </section>
+
+    <!-- Slide 6: Casos de Uso -->
+    <section class="slide">
+        <div class="gradient-orb orb-1" style="opacity: 0.1;"></div>
+
+        <div class="slide-content">
+            <div class="section-header">
+                <span class="section-label">Aplicações</span>
+                <h2 class="section-title">Situações que a IA resolve</h2>
+            </div>
+
+            <div class="use-case-grid">
+                <div class="use-case">
+                    <div class="use-case-header">
+                        <span class="use-case-icon">💰</span>
+                        <h4 class="use-case-title">"Qual o preço do Fusca azul?"</h4>
+                    </div>
+                    <p class="use-case-text">IA busca no estoque, encontra o veículo e responde com preço, ano, km e condições. Tudo em segundos.</p>
+                </div>
+                <div class="use-case">
+                    <div class="use-case-header">
+                        <span class="use-case-icon">🔄</span>
+                        <h4 class="use-case-title">"Vocês aceitam troca?"</h4>
+                    </div>
+                    <p class="use-case-text">Explica a política de trocas, coleta informações do veículo do cliente e encaminha para avaliação.</p>
+                </div>
+                <div class="use-case">
+                    <div class="use-case-header">
+                        <span class="use-case-icon">📍</span>
+                        <h4 class="use-case-title">"Onde fica a loja?"</h4>
+                    </div>
+                    <p class="use-case-text">Envia endereço completo, horário de funcionamento e pode até enviar a localização no mapa.</p>
+                </div>
+                <div class="use-case">
+                    <div class="use-case-header">
+                        <span class="use-case-icon">📅</span>
+                        <h4 class="use-case-title">"Posso agendar uma visita?"</h4>
+                    </div>
+                    <p class="use-case-text">Coleta data e horário preferidos e agenda visita, notificando você imediatamente.</p>
+                </div>
+                <div class="use-case">
+                    <div class="use-case-header">
+                        <span class="use-case-icon">💳</span>
+                        <h4 class="use-case-title">"Tem financiamento?"</h4>
+                    </div>
+                    <p class="use-case-text">Explica opções de financiamento, entrada mínima e parceiros disponíveis.</p>
+                </div>
+                <div class="use-case">
+                    <div class="use-case-header">
+                        <span class="use-case-icon">🔧</span>
+                        <h4 class="use-case-title">"Qual a procedência do motor?"</h4>
+                    </div>
+                    <p class="use-case-text">Responde sobre histórico, manutenções, originalidade e documentação do veículo.</p>
+                </div>
+            </div>
+
+            <div class="note-box">
+                <h4 class="note-title">E quando a IA não souber responder?</h4>
+                <p class="note-text">Ela avisa que vai conectar com um especialista, coleta as informações do lead e notifica você imediatamente. Você entra na conversa com todo o contexto.</p>
+            </div>
+        </div>
+        <div class="slide-number">06 / 12</div>
+    </section>
+
+    <!-- Slide 7: Arquitetura -->
+    <section class="slide">
+        <div class="gradient-orb orb-3" style="opacity: 0.15;"></div>
+
+        <div class="slide-content">
+            <div class="section-header">
+                <span class="section-label">Tecnologia</span>
+                <h2 class="section-title">A tecnologia por trás</h2>
+                <p class="section-subtitle">
+                    Baseado em arquitetura comprovada, já em uso em outros segmentos.
+                </p>
+            </div>
+
+            <div class="architecture">
+                <div class="arch-row">
+                    <div class="arch-box">
+                        <div class="icon">📱</div>
+                        <div class="label">Instagram DM</div>
+                    </div>
+                    <div class="arch-box">
+                        <div class="icon">💬</div>
+                        <div class="label">WhatsApp</div>
+                    </div>
+                    <div class="arch-box">
+                        <div class="icon">🌐</div>
+                        <div class="label">Site (futuro)</div>
+                    </div>
+                </div>
+
+                <div class="arch-connector">↓</div>
+
+                <div class="arch-row">
+                    <div class="arch-box primary" style="min-width: 350px;">
+                        <div class="icon">🧠</div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">Motor de IA (GPT-4)</div>
+                        <div class="label">Entende contexto e responde naturalmente</div>
+                    </div>
+                </div>
+
+                <div class="arch-connector">↓</div>
+
+                <div class="arch-row">
+                    <div class="arch-box">
+                        <div class="icon">🚗</div>
+                        <div class="label">Base de Veículos</div>
+                    </div>
+                    <div class="arch-box">
+                        <div class="icon">❓</div>
+                        <div class="label">FAQs da Loja</div>
+                    </div>
+                    <div class="arch-box">
+                        <div class="icon">📋</div>
+                        <div class="label">Regras de Negócio</div>
+                    </div>
+                </div>
+
+                <div class="arch-connector">↓</div>
+
+                <div class="arch-row">
+                    <div class="arch-box primary" style="min-width: 300px;">
+                        <div class="icon">📊</div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">Painel de Controle</div>
+                        <div class="label">Conversas, leads e métricas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">07 / 12</div>
+    </section>
+
+    <!-- Slide 8: Benefícios -->
+    <section class="slide">
+        <div class="gradient-orb orb-2" style="opacity: 0.2; left: auto; right: -150px;"></div>
+
+        <div class="slide-content">
+            <div class="section-header">
+                <span class="section-label">Benefícios</span>
+                <h2 class="section-title">O que você ganha</h2>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-value">&lt;30s</div>
+                    <div class="stat-label">Tempo médio<br>de resposta</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">24/7</div>
+                    <div class="stat-label">Disponibilidade<br>contínua</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">∞</div>
+                    <div class="stat-label">Conversas<br>simultâneas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Leads sem<br>resposta</div>
+                </div>
+            </div>
+
+            <div class="grid-3" style="margin-top: 50px;">
+                <div class="glass-card">
+                    <div class="card-icon">⚡</div>
+                    <h4 class="card-title">Velocidade</h4>
+                    <p class="card-text">Primeiro a responder tem vantagem. Leads quentes não esperam.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon">📈</div>
+                    <h4 class="card-title">Escala</h4>
+                    <p class="card-text">Atenda 10 ou 100 pessoas ao mesmo tempo, sem contratar ninguém.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon">🎯</div>
+                    <h4 class="card-title">Qualificação</h4>
+                    <p class="card-text">Receba leads já interessados e com informações pré-coletadas.</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">08 / 12</div>
+    </section>
+
+    <!-- Slide 9: Comparativo -->
+    <section class="slide">
+        <div class="gradient-orb orb-1" style="opacity: 0.1; top: 50%; transform: translateY(-50%);"></div>
+
+        <div class="slide-content">
+            <div class="section-header">
+                <span class="section-label">Comparativo</span>
+                <h2 class="section-title">Atendimento manual vs IA</h2>
+            </div>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width: 45%;">Situação</th>
+                        <th style="width: 27.5%;">Manual</th>
+                        <th style="width: 27.5%;">Com IA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Mensagem às 23h de sábado</td>
+                        <td class="compare-bad">Resposta só segunda-feira</td>
+                        <td class="compare-good">Resposta em 30 segundos</td>
+                    </tr>
+                    <tr>
+                        <td>20 pessoas perguntando preço</td>
+                        <td class="compare-bad">20 respostas manuais</td>
+                        <td class="compare-good">Todas automáticas</td>
+                    </tr>
+                    <tr>
+                        <td>Perguntas repetitivas</td>
+                        <td class="compare-bad">Copia e cola</td>
+                        <td class="compare-good">Respostas personalizadas</td>
+                    </tr>
+                    <tr>
+                        <td>Conhecimento do estoque</td>
+                        <td class="compare-bad">Precisa consultar</td>
+                        <td class="compare-good">Sabe tudo instantaneamente</td>
+                    </tr>
+                    <tr>
+                        <td>Qualificação de leads</td>
+                        <td class="compare-bad">Descobre ao longo da conversa</td>
+                        <td class="compare-good">Coleta dados automaticamente</td>
+                    </tr>
+                    <tr>
+                        <td>Histórico da conversa</td>
+                        <td class="compare-bad">Perdido no Instagram</td>
+                        <td class="compare-good">Organizado no painel</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="slide-number">09 / 12</div>
+    </section>
+
+    <!-- Slide 10: Roadmap -->
+    <section class="slide">
+        <div class="gradient-orb orb-3" style="opacity: 0.2;"></div>
+
+        <div class="slide-content">
+            <div class="section-header">
+                <span class="section-label">Implementação</span>
+                <h2 class="section-title">Como vamos construir</h2>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-phase">Fase 1</div>
+                        <h4 class="timeline-title">Fundação</h4>
+                        <p class="timeline-text">Integração com Instagram DM, cadastro do estoque, configuração das respostas básicas e FAQs da loja.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-phase">Fase 2</div>
+                        <h4 class="timeline-title">Inteligência</h4>
+                        <p class="timeline-text">IA treinada com conhecimento específico de veículos, negociação, e o tom de comunicação da Paiol Cars.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-phase">Fase 3</div>
+                        <h4 class="timeline-title">Painel de Controle</h4>
+                        <p class="timeline-text">Dashboard para visualizar conversas, leads, métricas e intervir manualmente quando necessário.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-phase">Fase 4</div>
+                        <h4 class="timeline-title">Expansão</h4>
+                        <p class="timeline-text">WhatsApp integrado, notificações push, relatórios avançados e melhorias contínuas baseadas em uso.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">10 / 12</div>
+    </section>
+
+    <!-- Slide 11: Investimento -->
+    <section class="slide">
+        <div class="gradient-orb orb-2" style="opacity: 0.15;"></div>
+
+        <div class="slide-content">
+            <div class="section-header" style="text-align: center;">
+                <span class="section-label">Investimento</span>
+                <h2 class="section-title">Modelo de contratação</h2>
+            </div>
+
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-type">Desenvolvimento</div>
+                    <div class="pricing-value">Sob consulta</div>
+                    <div class="pricing-note">Pagamento único</div>
+                    <ul class="pricing-features">
+                        <li>Integração Instagram DM</li>
+                        <li>Motor de IA configurado</li>
+                        <li>Base de conhecimento</li>
+                        <li>Painel de controle</li>
+                        <li>Treinamento de uso</li>
+                    </ul>
+                </div>
+                <div class="pricing-card">
+                    <div class="pricing-type">Manutenção</div>
+                    <div class="pricing-value">Sob consulta</div>
+                    <div class="pricing-note">Mensal</div>
+                    <ul class="pricing-features">
+                        <li>Hospedagem e infraestrutura</li>
+                        <li>Custos de IA (OpenAI)</li>
+                        <li>Atualizações de estoque</li>
+                        <li>Suporte técnico</li>
+                        <li>Melhorias contínuas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 30px;">
+                Valores serão definidos após alinhamento de escopo e funcionalidades desejadas.
+            </p>
+        </div>
+        <div class="slide-number">11 / 12</div>
+    </section>
+
+    <!-- Slide 12: CTA -->
+    <section class="slide cta-section">
+        <div class="gradient-orb orb-1" style="opacity: 0.15; top: 0; right: 50%; transform: translateX(50%);"></div>
+
+        <div class="slide-content" style="text-align: center;">
+            <h2 class="cta-title">Pronto para transformar<br>seu atendimento?</h2>
+            <p class="cta-text">
+                Cada lead não respondido é uma oportunidade perdida. Vamos conversar sobre como a IA pode ajudar a Paiol Cars.
+            </p>
+            <a href="#" class="cta-button">
+                Agendar Conversa
+                <span>→</span>
+            </a>
+
+            <div class="contact-row">
+                <div class="contact-item">
+                    <div class="contact-icon">📧</div>
+                    <p class="contact-label">diogodesouzajr@gmail.com</p>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">📱</div>
+                    <p class="contact-label">+55 47 99609-5783</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">12 / 12</div>
+    </section>
+
+</body>
+</html>
